@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PixelCare — TV &amp; Sound Repair (Demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#14152E;
+    --ink-soft:#23244A;
+    --ink-text:#1B1D38;
+    --amber:#FFB23E;
+    --amber-deep:#E8941A;
+    --live:#13BFA6;
+    --live-deep:#0E9C88;
+    --live-soft:#DBF6F0;
+    --warn:#F08A24;
+    --warn-soft:#FCEBD6;
+    --paper:#F5F6FB;
+    --card:#FFFFFF;
+    --line:#E6E8F2;
+    --line-strong:#D4D7E6;
+    --slate:#5C6480;
+    --slate-soft:#8990A8;
+    --radius:18px;
+    --radius-sm:12px;
+    --shadow:0 18px 50px -24px rgba(20,21,46,.45);
+    --shadow-soft:0 8px 26px -18px rgba(20,21,46,.4);
+    --maxw:1120px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"Hanken Grotesk",system-ui,sans-serif;
+    color:var(--ink-text);
+    background:var(--paper);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+  }
+  h1,h2,h3,h4{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.05;margin:0;letter-spacing:-0.01em;}
+  p{margin:0;}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;}
+  .mono{font-family:"Space Mono",monospace;}
+
+  /* ===== Demo top bar ===== */
+  .demobar{
+    position:sticky;top:0;z-index:60;
+    background:var(--ink);
+    color:#fff;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .demobar__inner{
+    max-width:var(--maxw);margin:0 auto;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:9px 22px;
+  }
+  .demobar__brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:.86rem;letter-spacing:.02em;}
+  .demobar__dot{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(19,191,166,.7);animation:pulse 2.4s infinite;}
+  .demobar__pill{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--amber);padding:3px 8px;border-radius:999px;font-weight:700;}
+  .seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:999px;padding:3px;gap:2px;}
+  .seg button{color:rgba(255,255,255,.62);font-size:.78rem;font-weight:600;padding:6px 14px;border-radius:999px;transition:.18s;white-space:nowrap;}
+  .seg button.is-active{background:#fff;color:var(--ink);}
+  .demobar__note{max-width:var(--maxw);margin:0 auto;padding:0 22px 8px;font-size:.7rem;color:rgba(255,255,255,.5);}
+  .demobar__note b{color:rgba(255,255,255,.78);font-weight:600;}
+
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(19,191,166,.55);}70%{box-shadow:0 0 0 7px rgba(19,191,166,0);}100%{box-shadow:0 0 0 0 rgba(19,191,166,0);}}
+
+  /* ===== Shared layout ===== */
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px;}
+  .view{display:none;}
+  .view.is-active{display:block;}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-weight:600;font-size:.95rem;border-radius:999px;padding:13px 22px;transition:.18s;
+    white-space:nowrap;
+  }
+  .btn--amber{background:var(--amber);color:var(--ink);box-shadow:0 10px 24px -12px rgba(232,148,26,.8);}
+  .btn--amber:hover{background:var(--amber-deep);transform:translateY(-1px);}
+  .btn--ink{background:var(--ink);color:#fff;}
+  .btn--ink:hover{background:var(--ink-soft);transform:translateY(-1px);}
+  .btn--ghost{background:transparent;color:var(--ink-text);border:1.5px solid var(--line-strong);}
+  .btn--ghost:hover{border-color:var(--ink);}
+  .btn--block{width:100%;}
+  .btn--lg{padding:16px 28px;font-size:1rem;}
+  .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.seg button:focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+
+  /* ===== Customer header ===== */
+  .chead{position:sticky;top:0;z-index:40;background:rgba(245,246,251,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .chead__inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;}
+  .logo{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:1.18rem;letter-spacing:-0.02em;color:var(--ink);background:none;}
+  .logo__mark{width:30px;height:30px;border-radius:8px;background:var(--ink);display:grid;place-items:center;position:relative;overflow:hidden;}
+  .logo__mark span{width:14px;height:9px;border-radius:2px;background:var(--amber);box-shadow:0 0 8px rgba(255,178,62,.9);}
+  .chead__nav{display:flex;align-items:center;gap:8px;}
+  .navlink{font-size:.92rem;font-weight:500;color:var(--slate);padding:8px 12px;border-radius:10px;transition:.15s;}
+  .navlink:hover{color:var(--ink);background:rgba(20,21,46,.05);}
+  .hide-sm{display:inline-flex;}
+
+  /* ===== Hero ===== */
+  .hero{background:var(--ink);color:#fff;position:relative;overflow:hidden;}
+  .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 380px at 78% -10%,rgba(255,178,62,.16),transparent 60%),radial-gradient(700px 300px at 8% 110%,rgba(19,191,166,.14),transparent 60%);pointer-events:none;}
+  .hero__inner{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:46px;align-items:center;padding:74px 0 84px;}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:20px;}
+  .eyebrow::before{content:"";width:22px;height:1.5px;background:var(--amber);display:inline-block;}
+  .hero h1{font-size:clamp(2.5rem,5.4vw,4rem);font-weight:800;letter-spacing:-0.03em;}
+  .hero h1 em{font-style:normal;color:var(--amber);}
+  .hero__sub{margin-top:20px;font-size:1.1rem;color:rgba(255,255,255,.72);max-width:30em;}
+  .hero__cta{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;}
+  .btn--onink-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.28);}
+  .btn--onink-ghost:hover{border-color:#fff;background:rgba(255,255,255,.06);}
+  .hero__reassure{margin-top:26px;display:flex;gap:22px;flex-wrap:wrap;font-size:.82rem;color:rgba(255,255,255,.6);}
+  .hero__reassure span{display:flex;align-items:center;gap:7px;}
+  .tick{color:var(--live);font-weight:700;}
+
+  /* TV device visual */
+  .device{position:relative;}
+  .tv{background:#0C0D22;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px;box-shadow:0 40px 80px -40px rgba(0,0,0,.7);}
+  .tv__screen{position:relative;border-radius:12px;aspect-ratio:16/10;overflow:hidden;background:#06070F;}
+  .tv__signal{position:absolute;inset:0;background:linear-gradient(135deg,#1c2b6b,#0e9c88 55%,#13bfa6);opacity:0;animation:poweron 1.6s ease .25s forwards;}
+  .tv__scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 2px,transparent 2px 4px);mix-blend-mode:overlay;opacity:.5;}
+  .tv__content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;opacity:0;animation:fadein .6s ease 1.5s forwards;}
+  .tv__status{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.34);color:#fff;padding:5px 10px;border-radius:999px;font-weight:600;backdrop-filter:blur(4px);}
+  .tv__status .dot{width:7px;height:7px;border-radius:50%;background:#9BFFE9;box-shadow:0 0 8px #9BFFE9;}
+  .tv__line1{font-family:"Bricolage Grotesque";font-weight:700;font-size:1.5rem;color:#fff;margin-top:12px;letter-spacing:-0.01em;}
+  .tv__line2{font-size:.84rem;color:rgba(255,255,255,.8);margin-top:3px;}
+  .tv__stand{width:96px;height:7px;background:#0C0D22;border-radius:0 0 6px 6px;margin:0 auto;}
+  .tv__neck{width:12px;height:18px;background:#0C0D22;margin:0 auto;}
+  .tv__badge{position:absolute;top:-14px;right:-14px;background:var(--amber);color:var(--ink);font-size:.72rem;font-weight:700;padding:8px 13px;border-radius:12px;box-shadow:var(--shadow-soft);transform:rotate(3deg);}
+
+  @keyframes poweron{0%{opacity:0;transform:scale(.94);}60%{opacity:1;}100%{opacity:1;transform:scale(1);}}
+  @keyframes fadein{to{opacity:1;}}
+
+  /* ===== Sections ===== */
+  .section{padding:74px 0;}
+  .section--tint{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .section__head{max-width:34em;margin-bottom:42px;}
+  .kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber-deep);font-weight:700;margin-bottom:12px;}
+  .section h2{font-size:clamp(1.8rem,3.4vw,2.5rem);font-weight:700;letter-spacing:-0.02em;}
+  .section__sub{margin-top:14px;color:var(--slate);font-size:1.05rem;}
+
+  .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .svc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;transition:.2s;position:relative;}
+  .svc:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft);border-color:var(--line-strong);}
+  .svc__ic{width:46px;height:46px;border-radius:12px;background:rgba(20,21,46,.05);display:grid;place-items:center;margin-bottom:18px;color:var(--ink);}
+  .svc h3{font-size:1.18rem;font-weight:700;margin-bottom:8px;}
+  .svc p{color:var(--slate);font-size:.94rem;}
+  .svc__tag{position:absolute;top:22px;right:22px;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--live-deep);background:var(--live-soft);padding:4px 9px;border-radius:999px;}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:step;}
+  .step{position:relative;padding-top:18px;}
+  .step__n{font-family:"Space Mono";font-size:.78rem;font-weight:700;color:var(--amber-deep);letter-spacing:.08em;}
+  .step__bar{height:3px;background:var(--line);border-radius:2px;margin:12px 0 16px;position:relative;overflow:hidden;}
+  .step__bar::after{content:"";position:absolute;left:0;top:0;height:100%;width:38%;background:var(--amber);border-radius:2px;}
+  .step h3{font-size:1.08rem;font-weight:700;margin-bottom:6px;}
+  .step p{color:var(--slate);font-size:.9rem;}
+
+  .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .trustcard{background:var(--ink);color:#fff;border-radius:var(--radius);padding:24px;}
+  .trustcard:nth-child(2){background:var(--ink-soft);}
+  .trustcard:nth-child(3){background:var(--ink-soft);}
+  .trustcard h3{font-size:1.05rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+  .trustcard p{color:rgba(255,255,255,.66);font-size:.9rem;}
+
+  /* ===== Footer ===== */
+  .foot{background:var(--ink);color:#fff;padding:54px 0 30px;}
+  .foot__top{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:34px;padding-bottom:34px;border-bottom:1px solid rgba(255,255,255,.1);}
+  .foot h4{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:700;margin-bottom:16px;}
+  .foot__row{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.8);font-size:.92rem;margin-bottom:11px;}
+  .foot__row svg{flex:none;color:var(--amber);}
+  .foot__brand p{color:rgba(255,255,255,.62);font-size:.92rem;margin-top:14px;max-width:26em;}
+  .foot__bottom{padding-top:22px;font-size:.78rem;color:rgba(255,255,255,.42);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .placeholder-flag{font-size:.7rem;color:var(--amber);}
+
+  /* ===== Sub-view (book / track) shell ===== */
+  .subview{min-height:calc(100vh - 96px);padding:36px 0 70px;}
+  .backlink{display:inline-flex;align-items:center;gap:7px;color:var(--slate);font-weight:600;font-size:.9rem;margin-bottom:26px;background:none;}
+  .backlink:hover{color:var(--ink);}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-soft);overflow:hidden;}
+  .panel__head{padding:30px 34px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff, #fbfbfe);}
+  .panel__head h2{font-size:1.7rem;font-weight:700;letter-spacing:-0.02em;}
+  .panel__head p{color:var(--slate);margin-top:8px;font-size:.98rem;}
+  .panel__body{padding:30px 34px;}
+
+  /* Form */
+  .field{margin-bottom:20px;}
+  .field label{display:block;font-weight:600;font-size:.88rem;margin-bottom:8px;color:var(--ink-text);}
+  .field .hint{font-weight:400;color:var(--slate-soft);font-size:.82rem;}
+  .input,.select,.textarea{width:100%;border:1.5px solid var(--line-strong);border-radius:12px;padding:13px 15px;font-family:inherit;font-size:.98rem;color:var(--ink-text);background:#fff;transition:.15s;}
+  .input:focus,.select:focus,.textarea:focus{border-color:var(--ink);outline:none;}
+  .textarea{min-height:96px;resize:vertical;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .choice{border:1.5px solid var(--line-strong);border-radius:12px;padding:13px 12px;text-align:center;font-weight:600;font-size:.9rem;color:var(--slate);background:#fff;transition:.15s;display:flex;align-items:center;justify-content:center;gap:7px;}
+  .choice:hover{border-color:var(--ink);color:var(--ink);}
+  .choice.is-on{border-color:var(--ink);background:var(--ink);color:#fff;}
+  .form-note{font-size:.82rem;color:var(--slate-soft);margin-top:6px;}
+
+  /* Confirmation */
+  .confirm{text-align:center;padding:14px 0;}
+  .confirm__check{width:66px;height:66px;border-radius:50%;background:var(--live-soft);display:grid;place-items:center;margin:0 auto 22px;color:var(--live-deep);}
+  .confirm h2{font-size:1.7rem;margin-bottom:10px;}
+  .confirm p{color:var(--slate);max-width:30em;margin:0 auto;}
+  .ticketbox{margin:26px auto;max-width:340px;background:var(--ink);color:#fff;border-radius:16px;padding:22px;}
+  .ticketbox span{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);font-weight:600;}
+  .ticketbox strong{display:block;font-family:"Space Mono";font-weight:700;font-size:1.9rem;letter-spacing:.06em;color:var(--amber);margin-top:6px;}
+
+  /* Tracker */
+  .track-search{display:flex;gap:10px;}
+  .track-search .input{flex:1;font-family:"Space Mono";letter-spacing:.06em;text-transform:uppercase;}
+  .track-examples{margin-top:14px;font-size:.84rem;color:var(--slate);display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .chip{font-family:"Space Mono";font-size:.78rem;background:rgba(20,21,46,.06);border:1px solid var(--line);padding:5px 10px;border-radius:999px;color:var(--ink);transition:.15s;}
+  .chip:hover{background:var(--ink);color:#fff;}
+  .track-empty{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--warn-soft);color:#9a5a12;font-size:.9rem;display:none;}
+
+  .result{margin-top:26px;display:none;}
+  .result.is-on{display:block;}
+  .result__top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:flex-start;padding-bottom:22px;border-bottom:1px solid var(--line);}
+  .result__id{font-family:"Space Mono";font-weight:700;font-size:1.3rem;color:var(--ink);letter-spacing:.05em;}
+  .result__meta{color:var(--slate);font-size:.9rem;margin-top:4px;}
+  .eta{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:200px;}
+  .eta span{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--slate-soft);font-weight:700;}
+  .eta strong{display:block;font-family:"Bricolage Grotesque";font-size:1.25rem;color:var(--ink);margin-top:4px;}
+  .eta.is-warn{background:var(--warn-soft);border-color:#f3cfa0;}
+  .eta.is-warn strong{color:#9a5a12;}
+
+  .alertline{margin-top:18px;display:none;align-items:flex-start;gap:11px;background:var(--warn-soft);border:1px solid #f3cfa0;border-radius:12px;padding:14px 16px;color:#8a5212;font-size:.9rem;}
+  .alertline.is-on{display:flex;}
+  .alertline svg{flex:none;margin-top:1px;}
+
+  /* Timeline (signature) */
+  .timeline{margin-top:28px;position:relative;}
+  .tl-node{position:relative;padding-left:42px;padding-bottom:26px;}
+  .tl-node:last-child{padding-bottom:0;}
+  .tl-node::before{content:"";position:absolute;left:12px;top:24px;bottom:-2px;width:2px;background:var(--line-strong);}
+  .tl-node:last-child::before{display:none;}
+  .tl-dot{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line-strong);background:#fff;display:grid;place-items:center;}
+  .tl-dot svg{width:11px;height:11px;color:#fff;opacity:0;}
+  .tl-node.done .tl-dot{background:var(--live);border-color:var(--live);}
+  .tl-node.done .tl-dot svg{opacity:1;}
+  .tl-node.done::before{background:var(--live);}
+  .tl-node.active .tl-dot{border-color:var(--amber);background:var(--amber);box-shadow:0 0 0 5px rgba(255,178,62,.22);animation:tlpulse 2s infinite;}
+  .tl-node.skipped .tl-dot,.tl-node.optional .tl-dot{border-style:dashed;background:#fff;}
+  .tl-title{font-weight:700;font-size:1rem;color:var(--ink-text);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .tl-node.upcoming .tl-title,.tl-node.optional .tl-title{color:var(--slate-soft);}
+  .tl-node.skipped .tl-title{color:var(--slate-soft);}
+  .tl-desc{font-size:.86rem;color:var(--slate);margin-top:3px;}
+  .tl-time{font-family:"Space Mono";font-size:.74rem;color:var(--slate-soft);margin-top:5px;letter-spacing:.02em;}
+  .tl-badge{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:3px 7px;border-radius:999px;}
+  .tl-badge--now{background:var(--amber);color:var(--ink);}
+  .tl-badge--skip{background:rgba(20,21,46,.06);color:var(--slate-soft);}
+  @keyframes tlpulse{0%{box-shadow:0 0 0 0 rgba(255,178,62,.4);}70%{box-shadow:0 0 0 7px rgba(255,178,62,0);}100%{box-shadow:0 0 0 0 rgba(255,178,62,0);}}
+
+  /* ===== Chatbot ===== */
+  .launcher{position:fixed;right:22px;bottom:22px;z-index:55;display:flex;align-items:center;gap:11px;background:var(--ink);color:#fff;border-radius:999px;padding:12px 20px 12px 14px;box-shadow:var(--shadow);transition:.2s;}
+  .launcher:hover{transform:translateY(-2px);background:var(--ink-soft);}
+  .launcher__ic{width:30px;height:30px;border-radius:50%;background:var(--amber);display:grid;place-items:center;color:var(--ink);}
+  .launcher__txt{font-weight:600;font-size:.9rem;}
+  .launcher__txt small{display:block;font-weight:400;font-size:.72rem;color:rgba(255,255,255,.6);}
+  .launcher.is-hidden{display:none;}
+
+  .bot{position:fixed;right:22px;bottom:22px;z-index:56;width:380px;max-width:calc(100vw - 32px);height:560px;max-height:calc(100vh - 90px);background:var(--card);border-radius:22px;box-shadow:var(--shadow);display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line);}
+  .bot.is-open{display:flex;animation:botin .26s ease;}
+  @keyframes botin{from{opacity:0;transform:translateY(16px) scale(.98);}to{opacity:1;transform:none;}}
+  .bot__head{background:var(--ink);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;}
+  .bot__avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber-deep));display:grid;place-items:center;color:var(--ink);font-weight:800;flex:none;}
+  .bot__who{flex:1;}
+  .bot__who strong{font-size:.96rem;display:block;font-family:"Bricolage Grotesque";}
+  .bot__who span{font-size:.74rem;color:rgba(255,255,255,.62);display:flex;align-items:center;gap:6px;}
+  .bot__who span .dot{width:7px;height:7px;border-radius:50%;background:var(--live);}
+  .bot__close{color:rgba(255,255,255,.7);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;transition:.15s;}
+  .bot__close:hover{background:rgba(255,255,255,.12);color:#fff;}
+  .bot__body{flex:1;overflow-y:auto;padding:18px;background:var(--paper);display:flex;flex-direction:column;gap:12px;}
+  .msg{max-width:84%;font-size:.92rem;line-height:1.5;padding:11px 14px;border-radius:16px;animation:msgin .25s ease;}
+  @keyframes msgin{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .msg--bot{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start;color:var(--ink-text);}
+  .msg--user{background:var(--ink);color:#fff;border-bottom-right-radius:5px;align-self:flex-end;}
+  .msg b{font-weight:700;}
+  .msg .mono{font-size:.86rem;color:var(--amber-deep);}
+  .typing{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;border-bottom-left-radius:5px;padding:13px 16px;display:flex;gap:5px;}
+  .typing span{width:7px;height:7px;border-radius:50%;background:var(--slate-soft);animation:bounce 1.2s infinite;}
+  .typing span:nth-child(2){animation-delay:.18s;}
+  .typing span:nth-child(3){animation-delay:.36s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.5;}30%{transform:translateY(-5px);opacity:1;}}
+
+  .contactcard{align-self:flex-start;max-width:90%;background:#fff;border:1px solid var(--line);border-radius:16px;border-bottom-left-radius:5px;overflow:hidden;animation:msgin .25s ease;}
+  .contactcard__top{background:var(--ink);color:#fff;padding:11px 14px;font-size:.78rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+  .contactcard__top .tag{margin-left:auto;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;background:var(--amber);color:var(--ink);padding:2px 7px;border-radius:999px;font-weight:700;}
+  .contactcard__row{padding:11px 14px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);font-size:.9rem;}
+  .contactcard__row:first-of-type{border-top:none;}
+  .contactcard__row svg{color:var(--ink);flex:none;}
+  .contactcard__row .mono{color:var(--ink-text);font-size:.86rem;}
+  .contactcard__demo{padding:8px 14px;font-size:.7rem;color:var(--slate-soft);background:var(--paper);}
+
+  .bot__foot{border-top:1px solid var(--line);padding:12px;background:#fff;}
+  .quick{display:flex;flex-wrap:wrap;gap:7px;}
+  .quick button{border:1.5px solid var(--line-strong);background:#fff;color:var(--ink);font-weight:600;font-size:.84rem;padding:8px 13px;border-radius:999px;transition:.15s;}
+  .quick button:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .botinput{display:flex;gap:8px;}
+  .botinput input{flex:1;border:1.5px solid var(--line-strong);border-radius:999px;padding:10px 15px;font-family:inherit;font-size:.9rem;}
+  .botinput input:focus{outline:none;border-color:var(--ink);}
+  .botinput button{width:42px;height:42px;flex:none;border-radius:50%;background:var(--amber);color:var(--ink);display:grid;place-items:center;}
+  .botinput button:hover{background:var(--amber-deep);}
+
+  /* ===== Admin ===== */
+  .admin{padding:32px 0 70px;}
+  .admin__head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px;}
+  .admin__head h2{font-size:1.8rem;font-weight:700;letter-spacing:-0.02em;}
+  .admin__head p{color:var(--slate);margin-top:6px;font-size:.96rem;}
+  .admin__reset{font-size:.82rem;color:var(--slate);font-weight:600;display:inline-flex;align-items:center;gap:6px;background:none;}
+  .admin__reset:hover{color:var(--ink);}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;}
+  .stat__n{font-family:"Bricolage Grotesque";font-size:1.9rem;font-weight:800;color:var(--ink);line-height:1;}
+  .stat__l{font-size:.8rem;color:var(--slate);margin-top:6px;font-weight:500;}
+  .stat__l .swatch{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+  .filters button{font-size:.84rem;font-weight:600;color:var(--slate);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;transition:.15s;}
+  .filters button.is-on{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  .admin__grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start;}
+  .tickets{display:flex;flex-direction:column;gap:11px;}
+  .trow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:14px;text-align:left;width:100%;}
+  .trow:hover{border-color:var(--line-strong);box-shadow:var(--shadow-soft);}
+  .trow.is-sel{border-color:var(--ink);box-shadow:0 0 0 2px rgba(20,21,46,.08);}
+  .trow__id{font-family:"Space Mono";font-weight:700;font-size:.86rem;color:var(--ink);flex:none;}
+  .trow__main{flex:1;min-width:0;}
+  .trow__name{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .trow__sub{font-size:.82rem;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sbadge{font-size:.68rem;font-weight:700;letter-spacing:.02em;padding:5px 10px;border-radius:999px;white-space:nowrap;flex:none;}
+
+  .detail{position:sticky;top:78px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-soft);overflow:hidden;}
+  .detail__empty{padding:50px 30px;text-align:center;color:var(--slate-soft);}
+  .detail__empty svg{margin-bottom:14px;color:var(--line-strong);}
+  .detail__head{padding:20px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbfbfe);}
+  .detail__head .trow__id{font-size:1rem;}
+  .detail__head h3{font-size:1.2rem;font-weight:700;margin-top:8px;}
+  .detail__head .sub{color:var(--slate);font-size:.88rem;margin-top:3px;}
+  .detail__body{padding:20px 22px;max-height:none;}
+  .dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:.9rem;margin-bottom:20px;}
+  .dl dt{color:var(--slate-soft);font-weight:600;}
+  .dl dd{margin:0;color:var(--ink-text);font-weight:500;}
+  .dl dd.mono{font-family:"Space Mono";font-size:.84rem;}
+
+  .ctrl{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:8px;}
+  .ctrl h4{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);font-weight:700;margin-bottom:14px;}
+  .ctrl label{display:block;font-size:.82rem;font-weight:600;margin-bottom:6px;color:var(--ink-text);}
+  .ctrl .select,.ctrl .input,.ctrl .textarea{margin-bottom:14px;}
+  .partsbox{display:none;border-top:1px dashed var(--line-strong);padding-top:14px;margin-top:2px;}
+  .partsbox.is-on{display:block;}
+  .checkrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;cursor:pointer;font-size:.9rem;font-weight:600;}
+  .checkrow input{width:18px;height:18px;accent-color:var(--amber-deep);}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:999px;font-size:.9rem;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;z-index:80;display:flex;align-items:center;gap:9px;}
+  .toast.is-on{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast svg{color:var(--live);}
+
+  /* ===== Responsive ===== */
+  @media(max-width:900px){
+    .hero__inner{grid-template-columns:1fr;gap:36px;padding:54px 0 64px;}
+    .device{max-width:440px;}
+    .svc-grid{grid-template-columns:1fr 1fr;}
+    .steps{grid-template-columns:1fr 1fr;}
+    .trust{grid-template-columns:1fr 1fr;}
+    .foot__top{grid-template-columns:1fr 1fr;}
+    .stats{grid-template-columns:1fr 1fr;}
+    .admin__grid{grid-template-columns:1fr;}
+    .detail{position:static;}
+  }
+  @media(max-width:640px){
+    .wrap{padding:0 16px;}
+    .demobar__inner{padding:9px 16px;}
+    .hide-sm{display:none;}
+    .svc-grid{grid-template-columns:1fr;}
+    .steps{grid-template-columns:1fr;}
+    .trust{grid-template-columns:1fr;}
+    .foot__top{grid-template-columns:1fr;gap:24px;}
+    .stats{grid-template-columns:1fr 1fr;}
+    .field-row{grid-template-columns:1fr;}
+    .choice-grid{grid-template-columns:1fr 1fr;}
+    .panel__head,.panel__body{padding:22px 20px;}
+    .result__top{flex-direction:column;}
+    .eta{width:100%;}
+    .launcher__txt{display:none;}
+    .launcher{padding:14px;}
+    .bot{right:0;bottom:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;}
+    .section{padding:54px 0;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
+    .tv__signal,.tv__content{opacity:1!important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== DEMO BAR ===== -->
+<div class="demobar">
+  <div class="demobar__inner">
+    <div class="demobar__brand"><span class="demobar__dot"></span> PixelCare prototype <span class="demobar__pill">Live demo</span></div>
+    <div class="seg" role="tablist" aria-label="Switch demo view">
+      <button id="seg-customer" class="is-active" role="tab" aria-selected="true">Customer site</button>
+      <button id="seg-admin" role="tab" aria-selected="false">Service desk</button>
+    </div>
+  </div>
+  <div class="demobar__note">Demo only — flip between <b>what your customers see</b> and <b>what your team sees</b>. In the real site these are separate, and the service desk sits behind a secure login.</div>
+</div>
+
+<!-- ===== CUSTOMER VIEW ===== -->
+<div id="view-customer" class="view is-active">
+
+  <!-- Homepage -->
+  <div id="cust-home" class="cust-sub">
+    <header class="chead">
+      <div class="wrap chead__inner">
+        <button class="logo" data-go="home"><span class="logo__mark"><span></span></span>PixelCare</button>
+        <nav class="chead__nav">
+          <a class="navlink hide-sm" href="#what">What we fix</a>
+          <a class="navlink hide-sm" href="#how">How it works</a>
+          <button class="navlink" data-go="track">Track repair</button>
+          <button class="btn btn--amber" data-go="book" style="padding:10px 18px;">Book a repair</button>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="wrap hero__inner">
+        <div>
+          <div class="eyebrow">TV &amp; speaker repair</div>
+          <h1>Your screen,<br><em>back to life.</em></h1>
+          <p class="hero__sub">LED, smart TV, panel &amp; screen, and Bluetooth speakers — fixed by people who do this every day. Tell us the problem, book in two minutes, and follow every step with your own tracking ID.</p>
+          <div class="hero__cta">
+            <button class="btn btn--amber btn--lg" data-go="book">Book a repair</button>
+            <button class="btn btn--onink-ghost btn--lg" data-go="track">Track my repair</button>
+          </div>
+          <div class="hero__reassure">
+            <span><b class="tick">✓</b> Genuine parts</span>
+            <span><b class="tick">✓</b> Free pickup &amp; drop</span>
+            <span><b class="tick">✓</b> Repair warranty</span>
+          </div>
+        </div>
+        <div class="device">
+          <div class="tv">
+            <div class="tv__screen">
+              <div class="tv__signal"></div>
+              <div class="tv__scan"></div>
+              <div class="tv__content">
+                <span class="tv__status"><span class="dot"></span> Signal restored</span>
+                <div class="tv__line1">Picture's back.</div>
+                <div class="tv__line2">Diagnosed, repaired &amp; tested before it reaches you.</div>
+              </div>
+            </div>
+          </div>
+          <div class="tv__neck"></div>
+          <div class="tv__stand"></div>
+          <div class="tv__badge">Usually ready in 5–6 days</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="what">
+      <div class="wrap">
+        <div class="section__head">
+          <div class="kicker">What we fix</div>
+          <h2>One shop for the screen and the sound.</h2>
+          <p class="section__sub">Pick what's giving you trouble — or just ask the assistant in the corner and it'll point you to the right person.</p>
+        </div>
+        <div class="svc-grid">
+          <div class="svc">
+            <div class="svc__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+            <h3>LED TV repair</h3>
+            <p>No display, lines on screen, backlight or power issues — sorted with genuine spares.</p>
+          </div>
+          <div class="svc">
+            <div class="svc__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M7 9h4M7 12h6"/></svg></div>
+            <h3>Smart TV repair</h3>
+            <p>Apps freezing, Wi-Fi dropping, software stuck or a slow set — diagnosed and fixed.</p>
+          </div>
+          <div class="svc">
+            <span class="svc__tag">High demand</span>
+            <div class="svc__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 4v14"/></svg></div>
+            <h3>Panel &amp; screen</h3>
+            <p>Cracked or half-dark panel? Our most-requested job, handled with care and a clear quote.</p>
+          </div>
+          <div class="svc">
+            <div class="svc__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7" r="1"/></svg></div>
+            <h3>Speakers &amp; sound</h3>
+            <p>Bluetooth not pairing, crackle, or no sound — plus new speakers to buy in our shop.</p>
+          </div>
+          <div class="svc">
+            <span class="svc__tag">For business</span>
+            <div class="svc__ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg></div>
+            <h3>Business &amp; AMC</h3>
+            <p>Hotels, offices and showrooms: annual contracts, bulk repairs and priority turnaround.</p>
+          </div>
+          <div class="svc" style="background:var(--ink);border-color:var(--ink);color:#fff;">
+            <div class="svc__ic" style="background:rgba(255,255,255,.1);color:#fff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 10h8M8 14h5"/><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 18l-2 3v-3"/></svg></div>
+            <h3 style="color:#fff;">Not sure what's wrong?</h3>
+            <p style="color:rgba(255,255,255,.72);">Describe it to the assistant and we'll tell you who to talk to — and book it if you like.</p>
+            <button class="btn btn--amber" style="margin-top:16px;padding:9px 16px;" id="svc-openbot">Ask the assistant</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tint" id="how">
+      <div class="wrap">
+        <div class="section__head">
+          <div class="kicker">How it works</div>
+          <h2>Four steps, and you're never in the dark.</h2>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step__n">STEP 01</div>
+            <div class="step__bar"></div>
+            <h3>Tell us the problem</h3>
+            <p>Answer a few quick questions in the chat, or just type what's happening.</p>
+          </div>
+          <div class="step">
+            <div class="step__n">STEP 02</div>
+            <div class="step__bar"></div>
+            <h3>Book in two minutes</h3>
+            <p>Share your details and get a tracking ID on the spot — no account needed.</p>
+          </div>
+          <div class="step">
+            <div class="step__n">STEP 03</div>
+            <div class="step__bar"></div>
+            <h3>We diagnose &amp; repair</h3>
+            <p>We inspect, confirm the issue and fix it — most repairs are ready in 5–6 days.</p>
+          </div>
+          <div class="step">
+            <div class="step__n">STEP 04</div>
+            <div class="step__bar"></div>
+            <h3>Track every step</h3>
+            <p>Open your tracking ID anytime to see exactly where your repair has reached.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section__head">
+          <div class="kicker">Why people trust us</div>
+          <h2>The careful option, not the cheap shortcut.</h2>
+        </div>
+        <div class="trust">
+          <div class="trustcard">
+            <h3><span class="tick">✓</span> Genuine parts only</h3>
+            <p>We use the right spares, and we tell you the cost before we start. No surprises on the bill.</p>
+          </div>
+          <div class="trustcard">
+            <h3><span class="tick">✓</span> Honest timelines</h3>
+            <p>If a part needs ordering, you'll see the new estimate the moment we know — right in your tracker.</p>
+          </div>
+          <div class="trustcard">
+            <h3><span class="tick">✓</span> Pickup &amp; drop</h3>
+            <p>We collect the set from your home or office and return it once it's repaired and tested.</p>
+          </div>
+          <div class="trustcard">
+            <h3><span class="tick">✓</span> Warranty on repairs</h3>
+            <p>Every repair is covered, so if the same fault returns within the period, we make it right.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot__top">
+          <div class="foot__brand">
+            <button class="logo" style="color:#fff;" data-go="home"><span class="logo__mark"><span></span></span>PixelCare</button>
+            <p>TV &amp; sound repair for homes and businesses. Genuine parts, clear timelines, and a tracking ID for every job.</p>
+          </div>
+          <div>
+            <h4>Reach us</h4>
+            <div class="foot__row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg> +91 98XXX 12345</div>
+            <div class="foot__row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg> WhatsApp +91 98XXX 12345</div>
+            <div class="foot__row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg> care@pixelcare.example</div>
+          </div>
+          <div>
+            <h4>Visit / hours</h4>
+            <div class="foot__row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg> Shop No. 00, Your Street, Your City</div>
+            <div class="foot__row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Mon–Sat, 10am–8pm</div>
+            <p class="placeholder-flag">All contact details above are placeholders for the demo.</p>
+          </div>
+        </div>
+        <div class="foot__bottom">
+          <span>© PixelCare (demo). Built to show the experience, not final content.</span>
+          <span>Prototype by D Third Eye Studio</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Booking sub-view -->
+  <div id="cust-book" class="cust-sub" style="display:none;">
+    <div class="wrap subview">
+      <button class="backlink" data-go="home">← Back to home</button>
+      <div class="panel" id="book-panel">
+        <div class="panel__head">
+          <h2>Book a repair</h2>
+          <p>Tell us a little about the device and how to reach you. You'll get a tracking ID right away.</p>
+        </div>
+        <div class="panel__body" id="book-form">
+          <div class="field">
+            <label>What needs fixing?</label>
+            <div class="choice-grid" id="book-device">
+              <button class="choice" data-device="LED TV">LED TV</button>
+              <button class="choice" data-device="Smart TV">Smart TV</button>
+              <button class="choice" data-device="Panel / Screen">Panel / Screen</button>
+              <button class="choice" data-device="Speaker">Speaker</button>
+              <button class="choice" data-device="Business / AMC">Business / AMC</button>
+              <button class="choice" data-device="Something else">Something else</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Brand <span class="hint">(optional)</span></label>
+              <input class="input" id="book-brand" placeholder="e.g. Samsung, LG, Sony" />
+            </div>
+            <div class="field">
+              <label>Model <span class="hint">(optional)</span></label>
+              <input class="input" id="book-model" placeholder="e.g. 43-inch 4K" />
+            </div>
+          </div>
+          <div class="field">
+            <label>What's going wrong?</label>
+            <textarea class="textarea" id="book-issue" placeholder="Describe the problem in your own words — when it started, what you see or hear."></textarea>
+          </div>
+          <div class="field">
+            <label>How should we reach you?</label>
+            <div class="choice-grid" id="book-channel">
+              <button class="choice" data-channel="Call"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg> Call</button>
+              <button class="choice" data-channel="WhatsApp"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg> WhatsApp</button>
+              <button class="choice" data-channel="Email"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg> Email</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Your name</label>
+              <input class="input" id="book-name" placeholder="Full name" />
+            </div>
+            <div class="field">
+              <label>Phone number</label>
+              <input class="input" id="book-phone" placeholder="10-digit mobile" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Email <span class="hint">(optional)</span></label>
+            <input class="input" id="book-email" placeholder="name@example.com" />
+          </div>
+          <button class="btn btn--amber btn--block btn--lg" id="book-submit">Book repair &amp; get my tracking ID</button>
+          <p class="form-note">This is a demo — nothing is sent and no charge is made.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tracker sub-view -->
+  <div id="cust-track" class="cust-sub" style="display:none;">
+    <div class="wrap subview">
+      <button class="backlink" data-go="home">← Back to home</button>
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Track your repair</h2>
+          <p>Enter the tracking ID we gave you when you booked. You'll see exactly where your repair has reached.</p>
+        </div>
+        <div class="panel__body">
+          <div class="track-search">
+            <input class="input" id="track-input" placeholder="e.g. PXC-3M5T1" />
+            <button class="btn btn--ink" id="track-btn">Track</button>
+          </div>
+          <div class="track-examples">
+            <span>Try a sample:</span>
+            <button class="chip" data-track="PXC-3M5T1">PXC-3M5T1</button>
+            <button class="chip" data-track="PXC-7H2K9">PXC-7H2K9</button>
+            <button class="chip" data-track="PXC-5W8L2">PXC-5W8L2</button>
+          </div>
+          <div class="track-empty" id="track-empty">We couldn't find that tracking ID. Check the code and try again — or use one of the samples above.</div>
+
+          <div class="result" id="track-result">
+            <div class="result__top">
+              <div>
+                <div class="result__id" id="r-id">PXC-0000</div>
+                <div class="result__meta" id="r-meta">—</div>
+              </div>
+              <div class="eta" id="r-eta">
+                <span id="r-eta-label">Estimated ready</span>
+                <strong id="r-eta-date">—</strong>
+              </div>
+            </div>
+            <div class="alertline" id="r-alert">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+              <span id="r-alert-text"></span>
+            </div>
+            <div class="timeline" id="r-timeline"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== ADMIN VIEW ===== -->
+<div id="view-admin" class="view">
+  <div class="wrap admin">
+    <div class="admin__head">
+      <div>
+        <h2>Service desk</h2>
+        <p>Every booking lands here. Open a job to update its status — your customer sees the change instantly.</p>
+      </div>
+      <button class="admin__reset" id="admin-reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> Reset demo data</button>
+    </div>
+
+    <div class="stats" id="admin-stats"></div>
+
+    <div class="filters" id="admin-filters">
+      <button class="is-on" data-filter="all">All</button>
+      <button data-filter="active">In progress</button>
+      <button data-filter="awaiting_parts">Awaiting parts</button>
+      <button data-filter="ready">Ready</button>
+      <button data-filter="completed">Completed</button>
+    </div>
+
+    <div class="admin__grid">
+      <div class="tickets" id="admin-list"></div>
+      <div class="detail" id="admin-detail">
+        <div class="detail__empty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h6M9 16h4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+          <div>Select a job to view details and update its status.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHATBOT ===== -->
+<button class="launcher" id="launcher">
+  <span class="launcher__ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 10h8M8 14h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>
+  <span class="launcher__txt">Need help?<small>Tell us the problem</small></span>
+</button>
+
+<div class="bot" id="bot" aria-label="Repair assistant">
+  <div class="bot__head">
+    <div class="bot__avatar">P</div>
+    <div class="bot__who">
+      <strong>PixelCare Assistant</strong>
+      <span><span class="dot"></span> Online now</span>
+    </div>
+    <button class="bot__close" id="bot-close" aria-label="Close chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="bot__body" id="bot-body"></div>
+  <div class="bot__foot" id="bot-foot"></div>
+</div>
+
+<div class="toast" id="toast"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg><span id="toast-text">Saved</span></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls){ var e=document.createElement(tag); if(cls){e.className=cls;} return e; }
+  function esc(s){ s = (s===undefined||s===null)?"":String(s); return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+  function addDays(d, n){ var x=new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
+  function daysAgo(n){ return addDays(new Date(), -n); }
+  function fmt(d){ if(!d){return "—";} var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear(); }
+  function fmtShort(d){ var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; var h=d.getHours(); var mm=d.getMinutes(); var ap=h>=12?"PM":"AM"; h=h%12; if(h===0){h=12;} return d.getDate()+" "+m[d.getMonth()]+", "+h+":"+(mm<10?"0":"")+mm+" "+ap; }
+
+  /* ---------- Status model ---------- */
+  var ORDER = ["received","diagnosis","awaiting_parts","repair","qc","ready","completed"];
+  var STATUS = {
+    received:{ label:"Request received", desc:"Your booking is logged and in our queue.", color:"#5C6480", bg:"rgba(92,100,128,.12)" },
+    diagnosis:{ label:"Diagnosis", desc:"We're inspecting the device and confirming the fault.", color:"#3D5BA9", bg:"rgba(61,91,169,.12)" },
+    awaiting_parts:{ label:"Awaiting parts", desc:"A part is on the way. We'll resume the moment it arrives.", color:"#C7791A", bg:"var(--warn-soft)" },
+    repair:{ label:"Repair in progress", desc:"Our technician is fixing your device.", color:"#3D5BA9", bg:"rgba(61,91,169,.12)" },
+    qc:{ label:"Quality check", desc:"Repaired and now being tested before it goes back.", color:"#3D5BA9", bg:"rgba(61,91,169,.12)" },
+    ready:{ label:"Ready for pickup", desc:"All done and tested — ready to collect or be delivered.", color:"#0E9C88", bg:"var(--live-soft)" },
+    completed:{ label:"Completed", desc:"Handed back. Thanks for choosing us!", color:"#0E9C88", bg:"var(--live-soft)" }
+  };
+  function idx(key){ return ORDER.indexOf(key); }
+
+  /* ---------- Seed data ---------- */
+  function seed(){
+    return [
+      mk("PXC-7H2K9","Anita Sharma","Smart TV","Samsung","43\" 4K","Apps keep freezing and the screen goes black after a few minutes.","WhatsApp","repair",false,null,daysAgo(3)),
+      mk("PXC-3M5T1","Rohit Verma","Panel / Screen","Sony","55\" Bravia","Left half of the screen is dark with vertical lines.","Call","awaiting_parts",true,addDays(new Date(),4),daysAgo(2)),
+      mk("PXC-9R4B6","Grand Plaza Hotel","Business / AMC","Mixed","12 units","Annual maintenance + 3 sets not powering on across floors 2–4.","Email","diagnosis",false,null,daysAgo(1)),
+      mk("PXC-5W8L2","Meena Iyer","Speaker","JBL","Flip 6","Bluetooth won't pair and sound cuts out on one side.","WhatsApp","ready",false,null,daysAgo(5)),
+      mk("PXC-2D6F8","Sandeep Rao","LED TV","LG","32\" HD","No power at all — suspected power board.","Call","completed",true,daysAgo(4),daysAgo(9))
+    ];
+  }
+  function mk(id,name,device,brand,model,issue,channel,status,partsNeeded,partETA,created){
+    var t={ id:id,name:name,device:device,brand:brand,model:model,issue:issue,channel:channel,
+            status:status,partsNeeded:partsNeeded,partETA:partETA,created:created,history:[] };
+    computeEta(t);
+    buildHistory(t);
+    return t;
+  }
+  function computeEta(t){
+    var base=addDays(t.created,6);
+    if(t.partsNeeded && t.partETA){ var afterPart=addDays(t.partETA,2); t.eta = afterPart>base?afterPart:base; }
+    else { t.eta=base; }
+  }
+  function buildHistory(t){
+    // Build a believable timestamp trail up to current status
+    t.history=[];
+    var ci=idx(t.status);
+    var stamp=new Date(t.created.getTime());
+    var seq=["received","diagnosis","awaiting_parts","repair","qc","ready","completed"];
+    for(var i=0;i<seq.length;i++){
+      var k=seq[i];
+      var ki=idx(k);
+      if(k==="awaiting_parts" && !t.partsNeeded){ continue; }
+      if(ki<=ci){
+        stamp=addDays(stamp, i===0?0:1);
+        var note="";
+        if(k==="awaiting_parts"){ note="Part ordered. Expected by "+fmt(t.partETA)+"."; }
+        t.history.push({ at:new Date(stamp.getTime()), status:k, note:note });
+      }
+    }
+  }
+
+  var tickets = seed();
+  var selectedId = null;
+  var currentFilter = "all";
+
+  /* ===================================================================
+     VIEW SWITCHING
+  ====================================================================*/
+  function showApp(view){
+    $("view-customer").classList.toggle("is-active", view==="customer");
+    $("view-admin").classList.toggle("is-active", view==="admin");
+    $("seg-customer").classList.toggle("is-active", view==="customer");
+    $("seg-admin").classList.toggle("is-active", view==="admin");
+    $("seg-customer").setAttribute("aria-selected", view==="customer");
+    $("seg-admin").setAttribute("aria-selected", view==="admin");
+    $("launcher").classList.toggle("is-hidden", view!=="customer");
+    if(view==="admin"){ closeBot(); renderAdmin(); }
+    window.scrollTo(0,0);
+  }
+  $("seg-customer").addEventListener("click", function(){ showApp("customer"); });
+  $("seg-admin").addEventListener("click", function(){ showApp("admin"); });
+
+  function showCust(sub){
+    var subs=["home","book","track"];
+    for(var i=0;i<subs.length;i++){
+      $("cust-"+subs[i]).style.display = subs[i]===sub?"block":"none";
+    }
+    window.scrollTo(0,0);
+  }
+  document.addEventListener("click", function(e){
+    var go = e.target.closest ? e.target.closest("[data-go]") : null;
+    if(go){ showCust(go.getAttribute("data-go")); }
+  });
+
+  /* ===================================================================
+     BOOKING FORM
+  ====================================================================*/
+  var bookSel = { device:null, channel:null };
+  function wireChoiceGroup(containerId, attr, onPick){
+    var c=$(containerId);
+    c.addEventListener("click", function(e){
+      var b=e.target.closest("button[data-"+attr+"]");
+      if(!b){return;}
+      var kids=c.querySelectorAll("button");
+      for(var i=0;i<kids.length;i++){ kids[i].classList.remove("is-on"); }
+      b.classList.add("is-on");
+      onPick(b.getAttribute("data-"+attr));
+    });
+  }
+  wireChoiceGroup("book-device","device",function(v){ bookSel.device=v; });
+  wireChoiceGroup("book-channel","channel",function(v){ bookSel.channel=v; });
+
+  function genId(){
+    var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var s="";
+    for(var i=0;i<5;i++){ s+=chars.charAt(Math.floor(Math.random()*chars.length)); }
+    return "PXC-"+s;
+  }
+
+  $("book-submit").addEventListener("click", function(){
+    var name=$("book-name").value.trim();
+    var phone=$("book-phone").value.trim();
+    var issue=$("book-issue").value.trim();
+    if(!bookSel.device){ flash("Please pick what needs fixing."); return; }
+    if(!issue){ flash("Tell us briefly what's going wrong."); $("book-issue").focus(); return; }
+    if(!name){ flash("Please add your name."); $("book-name").focus(); return; }
+    if(!phone){ flash("Please add a phone number."); $("book-phone").focus(); return; }
+    if(!bookSel.channel){ flash("Pick how we should reach you."); return; }
+
+    var id=genId();
+    var t=mkLive(id, name, bookSel.device, $("book-brand").value.trim(), $("book-model").value.trim(), issue, bookSel.channel, $("book-email").value.trim(), phone);
+    tickets.unshift(t);
+    renderConfirm(t);
+  });
+
+  function mkLive(id,name,device,brand,model,issue,channel,email,phone){
+    var now=new Date();
+    var t={ id:id,name:name,device:device,brand:brand,model:model,issue:issue,channel:channel,email:email,phone:phone,
+            status:"received",partsNeeded:false,partETA:null,created:now,eta:addDays(now,6),
+            history:[{at:now,status:"received",note:"Booked online."}] };
+    return t;
+  }
+
+  function renderConfirm(t){
+    var p=$("book-form");
+    p.innerHTML =
+      '<div class="confirm">'
+      + '<div class="confirm__check"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg></div>'
+      + '<h2>You\'re booked in.</h2>'
+      + '<p>Thanks, '+esc(t.name.split(" ")[0])+'. We\'ve logged your '+esc(t.device)+' repair and our team will be in touch on '+esc(t.channel)+'. Save your tracking ID to follow the repair.</p>'
+      + '<div class="ticketbox"><span>Your tracking ID</span><strong>'+esc(t.id)+'</strong></div>'
+      + '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
+      + '<button class="btn btn--ink" id="conf-track">Track this repair</button>'
+      + '<button class="btn btn--ghost" id="conf-new">Book another</button>'
+      + '</div>'
+      + '<p class="form-note" style="margin-top:18px;">Tip for the demo: open the <b>Service desk</b> tab up top to see this exact job appear, then update its status and watch it change here.</p>'
+      + '</div>';
+    $("conf-track").addEventListener("click", function(){ showCust("track"); doTrack(t.id); });
+    $("conf-new").addEventListener("click", function(){ resetBookForm(); });
+  }
+
+  function resetBookForm(){
+    // rebuild the form by reloading from a fresh clone is complex; simplest: reload page section via location? Instead re-render markup.
+    location.reload();
+  }
+
+  /* ===================================================================
+     TRACKER
+  ====================================================================*/
+  function find(id){
+    id=(id||"").trim().toUpperCase();
+    for(var i=0;i<tickets.length;i++){ if(tickets[i].id.toUpperCase()===id){ return tickets[i]; } }
+    return null;
+  }
+  $("track-btn").addEventListener("click", function(){ doTrack($("track-input").value); });
+  $("track-input").addEventListener("keydown", function(e){ if(e.key==="Enter"){ doTrack($("track-input").value); } });
+  document.addEventListener("click", function(e){
+    var chip=e.target.closest ? e.target.closest("[data-track]") : null;
+    if(chip){ $("track-input").value=chip.getAttribute("data-track"); doTrack(chip.getAttribute("data-track")); }
+  });
+
+  function doTrack(id){
+    var t=find(id);
+    var empty=$("track-empty");
+    var res=$("track-result");
+    if(!t){ empty.style.display="block"; res.classList.remove("is-on"); return; }
+    empty.style.display="none";
+    $("track-input").value=t.id;
+
+    $("r-id").textContent=t.id;
+    $("r-meta").textContent=t.device + (t.brand?(" · "+t.brand):"") + " · booked "+fmt(t.created);
+
+    // ETA box
+    var etaBox=$("r-eta");
+    var label=$("r-eta-label");
+    var dateEl=$("r-eta-date");
+    etaBox.classList.remove("is-warn");
+    if(t.status==="completed"){
+      label.textContent="Completed on";
+      var cd=lastStampFor(t,"completed"); dateEl.textContent=fmt(cd||t.eta);
+    } else if(t.status==="ready"){
+      label.textContent="Ready since";
+      var rd=lastStampFor(t,"ready"); dateEl.textContent=fmt(rd||t.eta);
+    } else {
+      label.textContent="Estimated ready";
+      dateEl.textContent=fmt(t.eta);
+      if(t.status==="awaiting_parts"){ etaBox.classList.add("is-warn"); }
+    }
+
+    // Alert line for awaiting parts
+    var alert=$("r-alert");
+    if(t.status==="awaiting_parts"){
+      alert.classList.add("is-on");
+      $("r-alert-text").innerHTML="We're waiting on a part for your repair"+(t.partETA?(", expected by <b>"+fmt(t.partETA)+"</b>"):"")+". Your estimate above already reflects this — we'll resume the moment it arrives.";
+    } else {
+      alert.classList.remove("is-on");
+    }
+
+    res.classList.add("is-on");
+    renderTimeline($("r-timeline"), t);
+  }
+
+  function lastStampFor(t,key){
+    for(var i=t.history.length-1;i>=0;i--){ if(t.history[i].status===key){ return t.history[i].at; } }
+    return null;
+  }
+
+  function nodeState(t,key){
+    var ci=idx(t.status), ni=idx(key);
+    if(key==="awaiting_parts"){
+      if(!t.partsNeeded){ return ci>ni ? "skipped" : "optional"; }
+      if(ci>ni){ return "done"; } if(ci===ni){ return "active"; } return "upcoming";
+    }
+    if(ci>ni){ return "done"; } if(ci===ni){ return "active"; } return "upcoming";
+  }
+
+  function renderTimeline(container, t){
+    container.innerHTML="";
+    for(var i=0;i<ORDER.length;i++){
+      var key=ORDER[i];
+      var st=nodeState(t,key);
+      var meta=STATUS[key];
+      var node=el("div","tl-node "+st);
+
+      var dot=el("div","tl-dot");
+      dot.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6 9 17l-5-5"/></svg>';
+      node.appendChild(dot);
+
+      var title=el("div","tl-title");
+      var label=meta.label;
+      if(key==="awaiting_parts" && (st==="skipped"||st==="optional")){
+        title.innerHTML=esc(label)+' <span class="tl-badge tl-badge--skip">'+(st==="skipped"?"Not needed":"only if a part is needed")+'</span>';
+      } else if(st==="active"){
+        title.innerHTML=esc(label)+' <span class="tl-badge tl-badge--now">Now</span>';
+      } else {
+        title.textContent=label;
+      }
+      node.appendChild(title);
+
+      var desc=el("div","tl-desc");
+      desc.textContent = (key==="awaiting_parts" && t.partsNeeded && t.partETA && (st==="active"||st==="done"))
+        ? ("Part expected by "+fmt(t.partETA)+". "+meta.desc)
+        : meta.desc;
+      node.appendChild(desc);
+
+      // timestamp from history if reached
+      var stamp=lastStampFor(t,key);
+      if(stamp && (st==="done"||st==="active")){
+        var ts=el("div","tl-time");
+        ts.textContent=fmtShort(stamp);
+        node.appendChild(ts);
+      }
+      container.appendChild(node);
+    }
+  }
+
+  /* ===================================================================
+     ADMIN
+  ====================================================================*/
+  function matchesFilter(t){
+    if(currentFilter==="all"){ return true; }
+    if(currentFilter==="active"){ return ["diagnosis","repair","qc"].indexOf(t.status)>=0; }
+    return t.status===currentFilter;
+  }
+
+  function renderAdmin(){
+    renderStats();
+    renderList();
+    if(selectedId){ var t=find(selectedId); if(t && matchesFilter(t)){ renderDetail(t); } else { clearDetail(); } }
+  }
+
+  function renderStats(){
+    var c={total:tickets.length, active:0, awaiting:0, ready:0};
+    for(var i=0;i<tickets.length;i++){
+      var s=tickets[i].status;
+      if(["diagnosis","repair","qc","received"].indexOf(s)>=0){ c.active++; }
+      if(s==="awaiting_parts"){ c.awaiting++; }
+      if(s==="ready"){ c.ready++; }
+    }
+    var html=""
+     + statTile(c.total,"Total jobs","#5C6480")
+     + statTile(c.active,"Open & in progress","#3D5BA9")
+     + statTile(c.awaiting,"Awaiting parts","#C7791A")
+     + statTile(c.ready,"Ready to hand over","#0E9C88");
+    $("admin-stats").innerHTML=html;
+  }
+  function statTile(n,label,color){
+    return '<div class="stat"><div class="stat__n">'+n+'</div><div class="stat__l"><span class="swatch" style="background:'+color+'"></span>'+esc(label)+'</div></div>';
+  }
+
+  function renderList(){
+    var list=$("admin-list");
+    list.innerHTML="";
+    var any=false;
+    for(var i=0;i<tickets.length;i++){
+      var t=tickets[i];
+      if(!matchesFilter(t)){ continue; }
+      any=true;
+      var meta=STATUS[t.status];
+      var row=el("button","trow"+(t.id===selectedId?" is-sel":""));
+      row.setAttribute("data-id",t.id);
+      row.innerHTML=
+        '<span class="trow__id">'+esc(t.id)+'</span>'
+        +'<span class="trow__main"><span class="trow__name">'+esc(t.name)+'</span>'
+        +'<span class="trow__sub">'+esc(t.device)+(t.brand?(" · "+esc(t.brand)):"")+' · '+esc(shortIssue(t.issue))+'</span></span>'
+        +'<span class="sbadge" style="background:'+meta.bg+';color:'+meta.color+'">'+esc(meta.label)+'</span>';
+      list.appendChild(row);
+    }
+    if(!any){
+      var e=el("div","detail__empty"); e.style.padding="40px 20px"; e.textContent="No jobs in this view.";
+      list.appendChild(e);
+    }
+  }
+  function shortIssue(s){ s=s||""; return s.length>42 ? s.slice(0,42)+"…" : s; }
+
+  $("admin-list").addEventListener("click", function(e){
+    var row=e.target.closest("button[data-id]");
+    if(!row){return;}
+    selectedId=row.getAttribute("data-id");
+    renderList();
+    renderDetail(find(selectedId));
+  });
+
+  $("admin-filters").addEventListener("click", function(e){
+    var b=e.target.closest("button[data-filter]");
+    if(!b){return;}
+    var kids=$("admin-filters").querySelectorAll("button");
+    for(var i=0;i<kids.length;i++){ kids[i].classList.remove("is-on"); }
+    b.classList.add("is-on");
+    currentFilter=b.getAttribute("data-filter");
+    renderList();
+  });
+
+  function clearDetail(){
+    $("admin-detail").innerHTML='<div class="detail__empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h6M9 16h4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg><div>Select a job to view details and update its status.</div></div>';
+  }
+
+  function renderDetail(t){
+    if(!t){ clearDetail(); return; }
+    var d=$("admin-detail");
+    var optsHtml="";
+    for(var i=0;i<ORDER.length;i++){
+      var k=ORDER[i];
+      optsHtml+='<option value="'+k+'"'+(k===t.status?" selected":"")+'>'+esc(STATUS[k].label)+'</option>';
+    }
+    var partDate = t.partETA ? toInputDate(t.partETA) : "";
+
+    d.innerHTML=
+      '<div class="detail__head">'
+      +'<span class="trow__id">'+esc(t.id)+'</span>'
+      +'<h3>'+esc(t.name)+'</h3>'
+      +'<div class="sub">'+esc(t.device)+(t.brand?(" · "+esc(t.brand)):"")+(t.model?(" · "+esc(t.model)):"")+'</div>'
+      +'</div>'
+      +'<div class="detail__body">'
+        +'<dl class="dl">'
+          +'<dt>Issue</dt><dd>'+esc(t.issue)+'</dd>'
+          +'<dt>Contact via</dt><dd>'+esc(t.channel)+(t.phone?(' · '+esc(t.phone)):'')+'</dd>'
+          +'<dt>Booked</dt><dd class="mono">'+fmt(t.created)+'</dd>'
+          +'<dt>Est. ready</dt><dd class="mono">'+fmt(t.eta)+'</dd>'
+        +'</dl>'
+        +'<div class="ctrl">'
+          +'<h4>Update this job</h4>'
+          +'<label for="d-status">Status</label>'
+          +'<select class="select" id="d-status">'+optsHtml+'</select>'
+          +'<label class="checkrow"><input type="checkbox" id="d-parts" '+(t.partsNeeded?"checked":"")+'> A part needs to be ordered</label>'
+          +'<div class="partsbox'+(t.partsNeeded?" is-on":"")+'" id="d-partsbox">'
+            +'<label for="d-partdate">Expected part arrival</label>'
+            +'<input type="date" class="input" id="d-partdate" value="'+partDate+'">'
+          +'</div>'
+          +'<label for="d-note">Add an update note <span style="font-weight:400;color:var(--slate-soft);">(optional, customer can see this)</span></label>'
+          +'<textarea class="textarea" id="d-note" placeholder="e.g. Display panel ordered from supplier, tracking shared."></textarea>'
+          +'<button class="btn btn--ink btn--block" id="d-save">Save update</button>'
+        +'</div>'
+        + historyHtml(t)
+      +'</div>';
+
+    var statusSel=$("d-status");
+    var partsChk=$("d-parts");
+    var partsBox=$("d-partsbox");
+
+    function syncParts(){
+      var on=partsChk.checked || statusSel.value==="awaiting_parts";
+      partsBox.classList.toggle("is-on", on);
+    }
+    partsChk.addEventListener("change", syncParts);
+    statusSel.addEventListener("change", function(){
+      if(statusSel.value==="awaiting_parts"){ partsChk.checked=true; }
+      syncParts();
+    });
+
+    $("d-save").addEventListener("click", function(){ saveUpdate(t); });
+  }
+
+  function historyHtml(t){
+    if(!t.history.length){ return ""; }
+    var rows="";
+    for(var i=t.history.length-1;i>=0;i--){
+      var h=t.history[i];
+      var m=STATUS[h.status];
+      rows+='<div style="display:flex;gap:11px;padding:9px 0;border-top:1px solid var(--line);">'
+        +'<span style="width:9px;height:9px;border-radius:50%;background:'+m.color+';margin-top:5px;flex:none;"></span>'
+        +'<div><div style="font-weight:600;font-size:.88rem;">'+esc(m.label)+'</div>'
+        +(h.note?('<div style="font-size:.84rem;color:var(--slate);">'+esc(h.note)+'</div>'):'')
+        +'<div class="mono" style="font-size:.72rem;color:var(--slate-soft);margin-top:2px;">'+fmtShort(h.at)+'</div></div></div>';
+    }
+    return '<div class="ctrl" style="background:#fff;"><h4>History</h4>'+rows+'</div>';
+  }
+
+  function toInputDate(d){
+    var mm=(d.getMonth()+1); var dd=d.getDate();
+    return d.getFullYear()+"-"+(mm<10?"0":"")+mm+"-"+(dd<10?"0":"")+dd;
+  }
+  function fromInputDate(v){
+    if(!v){ return null; }
+    var p=v.split("-");
+    return new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10), 12, 0, 0);
+  }
+
+  function saveUpdate(t){
+    var newStatus=$("d-status").value;
+    var parts=$("d-parts").checked;
+    var partDate=fromInputDate($("d-partdate").value);
+    var note=$("d-note").value.trim();
+
+    if(newStatus==="awaiting_parts"){ parts=true; }
+    if(parts && !partDate){
+      // default to 4 days out if marked but no date chosen
+      partDate=addDays(new Date(),4);
+    }
+
+    var changed = (newStatus!==t.status) || (parts!==t.partsNeeded) ||
+                  (toIso(partDate)!==toIso(t.partETA)) || (note!=="");
+
+    t.status=newStatus;
+    t.partsNeeded=parts;
+    t.partETA = parts ? partDate : null;
+    computeEta(t);
+
+    if(changed){
+      var noteText=note;
+      if(!noteText && newStatus==="awaiting_parts" && t.partETA){ noteText="Part ordered. Expected by "+fmt(t.partETA)+"."; }
+      t.history.push({ at:new Date(), status:newStatus, note:noteText });
+    }
+
+    renderStats();
+    renderList();
+    renderDetail(t);
+    showToast(parts && newStatus==="awaiting_parts" ? "Customer notified — new estimate is live" : "Update saved — customer can see it now");
+  }
+  function toIso(d){ return d ? d.getTime() : 0; }
+
+  $("admin-reset").addEventListener("click", function(){
+    tickets=seed(); selectedId=null; currentFilter="all";
+    var kids=$("admin-filters").querySelectorAll("button");
+    for(var i=0;i<kids.length;i++){ kids[i].classList.toggle("is-on", kids[i].getAttribute("data-filter")==="all"); }
+    renderAdmin();
+    showToast("Demo data reset");
+  });
+
+  /* ---------- Toast / inline flash ---------- */
+  var toastTimer=null;
+  function showToast(msg){
+    $("toast-text").textContent=msg;
+    $("toast").classList.add("is-on");
+    if(toastTimer){ clearTimeout(toastTimer); }
+    toastTimer=setTimeout(function(){ $("toast").classList.remove("is-on"); }, 2600);
+  }
+  function flash(msg){ showToast(msg); }
+
+  /* ===================================================================
+     CHATBOT
+  ====================================================================*/
+  var ROUTES = {
+    "LED TV":      { desk:"Repairs desk", phone:"+91 98XXX 12345", wa:"+91 98XXX 12345", email:"repairs@pixelcare.example" },
+    "Smart TV":    { desk:"Repairs desk", phone:"+91 98XXX 12345", wa:"+91 98XXX 12345", email:"repairs@pixelcare.example" },
+    "Panel / Screen":{ desk:"Senior technician", phone:"+91 98XXX 22345", wa:"+91 98XXX 22345", email:"panel@pixelcare.example" },
+    "Speaker":     { desk:"Sound & sales desk", phone:"+91 98XXX 42345", wa:"+91 98XXX 42345", email:"sales@pixelcare.example" },
+    "Business / AMC":{ desk:"Business desk", phone:"+91 98XXX 32345", wa:"+91 98XXX 32345", email:"business@pixelcare.example" },
+    "Something else":{ desk:"Help desk", phone:"+91 98XXX 00000", wa:"+91 98XXX 00000", email:"care@pixelcare.example" }
+  };
+  var ISSUES = {
+    "LED TV":["No display","Lines on screen","No power","Sound but no picture"],
+    "Smart TV":["Apps freezing","Wi-Fi keeps dropping","Stuck on logo","Very slow"],
+    "Panel / Screen":["Cracked screen","Half screen dark","Vertical lines","Black patches"],
+    "Speaker":["Won't pair","No sound","Crackling","Buy a new one"],
+    "Business / AMC":["AMC enquiry","Bulk repair","Multiple sets down","New install"],
+    "Something else":["Describe it below"]
+  };
+
+  var botState = { device:null, issue:null, channel:null, started:false };
+
+  function botBody(){ return $("bot-body"); }
+  function botFoot(){ return $("bot-foot"); }
+
+  function openBot(){
+    $("bot").classList.add("is-open");
+    $("launcher").classList.add("is-hidden");
+    if(!botState.started){ botState.started=true; startBot(); }
+  }
+  function closeBot(){
+    $("bot").classList.remove("is-open");
+    if($("view-customer").classList.contains("is-active")){ $("launcher").classList.remove("is-hidden"); }
+  }
+  $("launcher").addEventListener("click", openBot);
+  $("bot-close").addEventListener("click", closeBot);
+  $("svc-openbot").addEventListener("click", function(){ showCust("home"); openBot(); });
+
+  function botMsg(text, who){
+    var m=el("div","msg msg--"+(who||"bot"));
+    m.innerHTML=text;
+    botBody().appendChild(m);
+    botBody().scrollTop=botBody().scrollHeight;
+  }
+  function botTyping(cb, delay){
+    var t=el("div","typing"); t.innerHTML="<span></span><span></span><span></span>";
+    botBody().appendChild(t);
+    botBody().scrollTop=botBody().scrollHeight;
+    setTimeout(function(){ t.remove(); cb(); }, delay||750);
+  }
+  function setQuick(options){
+    var f=botFoot();
+    f.innerHTML="";
+    var q=el("div","quick");
+    for(var i=0;i<options.length;i++){
+      (function(opt){
+        var b=el("button"); b.textContent=opt.label;
+        b.addEventListener("click", function(){ opt.onClick(); });
+        q.appendChild(b);
+      })(options[i]);
+    }
+    f.appendChild(q);
+  }
+  function setInput(placeholder, onSend){
+    var f=botFoot();
+    f.innerHTML="";
+    var wrap=el("div","botinput");
+    var inp=el("input"); inp.type="text"; inp.placeholder=placeholder||"Type a message…";
+    var btn=el("button"); btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></svg>';
+    function send(){ var v=inp.value.trim(); if(!v){return;} onSend(v); }
+    btn.addEventListener("click", send);
+    inp.addEventListener("keydown", function(e){ if(e.key==="Enter"){ send(); } });
+    wrap.appendChild(inp); wrap.appendChild(btn);
+    f.appendChild(wrap);
+    setTimeout(function(){ inp.focus(); }, 50);
+  }
+  function clearFoot(){ botFoot().innerHTML=""; }
+
+  function startBot(){
+    botBody().innerHTML="";
+    botState={ device:null, issue:null, channel:null, started:true };
+    botMsg("Hi! I'm the PixelCare assistant. 👋 I'll point you to the right person and can book your repair in a minute.");
+    botTyping(function(){
+      botMsg("First up — <b>what needs fixing?</b>");
+      askDevice();
+    }, 700);
+  }
+  function askDevice(){
+    var opts=[];
+    var keys=["LED TV","Smart TV","Panel / Screen","Speaker","Business / AMC","Something else"];
+    for(var i=0;i<keys.length;i++){
+      (function(k){ opts.push({ label:k, onClick:function(){ pickDevice(k); } }); })(keys[i]);
+    }
+    setQuick(opts);
+  }
+  function pickDevice(k){
+    botState.device=k;
+    botMsg(esc(k), "user");
+    clearFoot();
+    botTyping(function(){
+      botMsg("Got it. <b>What's happening with it?</b> Pick one or type it in your own words.");
+      askIssue();
+    });
+  }
+  function askIssue(){
+    var list=ISSUES[botState.device]||["Describe it below"];
+    var opts=[];
+    for(var i=0;i<list.length;i++){
+      (function(it){ opts.push({ label:it, onClick:function(){ pickIssue(it); } }); })(list[i]);
+    }
+    setQuick(opts);
+    // also allow free text
+    var f=botFoot();
+    var orTxt=el("div"); orTxt.style.cssText="font-size:.72rem;color:var(--slate-soft);text-align:center;margin:8px 0 6px;"; orTxt.textContent="— or type it —";
+    f.appendChild(orTxt);
+    var wrap=el("div","botinput");
+    var inp=el("input"); inp.type="text"; inp.placeholder="Describe the problem…";
+    var btn=el("button"); btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></svg>';
+    function send(){ var v=inp.value.trim(); if(!v){return;} pickIssue(v); }
+    btn.addEventListener("click", send);
+    inp.addEventListener("keydown", function(e){ if(e.key==="Enter"){ send(); } });
+    wrap.appendChild(inp); wrap.appendChild(btn);
+    f.appendChild(wrap);
+  }
+  function pickIssue(it){
+    botState.issue=it;
+    botMsg(esc(it), "user");
+    clearFoot();
+    botTyping(function(){
+      botMsg("Thanks — that's helpful. <b>How would you like us to reach you?</b>");
+      setQuick([
+        { label:"📞 Call", onClick:function(){ pickChannel("Call"); } },
+        { label:"💬 WhatsApp", onClick:function(){ pickChannel("WhatsApp"); } },
+        { label:"✉️ Email", onClick:function(){ pickChannel("Email"); } }
+      ]);
+    });
+  }
+  function pickChannel(ch){
+    botState.channel=ch;
+    botMsg(esc(ch), "user");
+    clearFoot();
+    botTyping(function(){
+      var r=ROUTES[botState.device]||ROUTES["Something else"];
+      var line = ch==="Call" ? r.phone : (ch==="WhatsApp" ? r.wa : r.email);
+      var icon = ch==="Email"
+        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>'
+        : (ch==="WhatsApp"
+            ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg>'
+            : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>');
+      botMsg("For a <b>"+esc(botState.device)+"</b> issue, you're best with our <b>"+esc(r.desk)+"</b>. Here's how to reach them by "+esc(ch)+":");
+      var card=el("div","contactcard");
+      card.innerHTML=
+        '<div class="contactcard__top"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg> '+esc(r.desk)+'<span class="tag">'+esc(ch)+'</span></div>'
+        +'<div class="contactcard__row">'+icon+'<span class="mono">'+esc(line)+'</span></div>'
+        +'<div class="contactcard__demo">Demo number — your real desk numbers go here.</div>';
+      botBody().appendChild(card);
+      botBody().scrollTop=botBody().scrollHeight;
+
+      botTyping(function(){
+        botMsg("Want me to <b>book it now</b> so you get a tracking ID and we come to you?");
+        setQuick([
+          { label:"Book my repair", onClick:function(){ botToBooking(); } },
+          { label:"I'll reach out myself", onClick:function(){ botWrapUp(); } }
+        ]);
+      }, 650);
+    });
+  }
+  function botToBooking(){
+    botMsg("Book my repair", "user");
+    closeBot();
+    showCust("book");
+    // Pre-fill from chat
+    preselectChoice("book-device","device",botState.device==="Panel / Screen"?"Panel / Screen":botState.device);
+    if(botState.channel){ preselectChoice("book-channel","channel",botState.channel); bookSel.channel=botState.channel; }
+    if(botState.issue && botState.issue!=="Describe it below"){ $("book-issue").value=botState.issue; }
+    bookSel.device = (function(){ var b=document.querySelector('#book-device button.is-on'); return b?b.getAttribute("data-device"):null; })();
+    showToast("Brought your answers across to the form");
+  }
+  function preselectChoice(containerId, attr, value){
+    if(!value){ return; }
+    var c=$(containerId); if(!c){ return; }
+    var btns=c.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++){
+      var match = btns[i].getAttribute("data-"+attr)===value;
+      btns[i].classList.toggle("is-on", match);
+    }
+  }
+  function botWrapUp(){
+    botMsg("I'll reach out myself", "user");
+    clearFoot();
+    botTyping(function(){
+      botMsg("No problem — we'll be ready when you call. You can also <b>book anytime</b> from the button at the top, and track your repair with the ID we give you. 👍");
+      setQuick([
+        { label:"Start over", onClick:function(){ startBot(); } },
+        { label:"Close", onClick:function(){ closeBot(); } }
+      ]);
+    });
+  }
+
+  /* ---------- Init ---------- */
+  showCust("home");
+  showApp("customer");
+
+})();
+</script>
+</body>
+</html>
